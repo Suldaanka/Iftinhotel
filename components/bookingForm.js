@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,85 +8,45 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Input } from "./ui/input";
-import { Users } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from "./ui/select";
 import { Button } from "./ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "./ui/form";
-import { useMutate } from "@/hooks/useMutate";
-import { useAuthStore } from "@/store/authStote";
-import { useFetch } from "@/hooks/useFetch";
-import { useQueryClient } from "@tanstack/react-query";
+
 // Validation schema
 const bookingSchema = z.object({
   checkIn: z.string().min(1, "Check-in date is required"),
   checkOut: z.string().min(1, "Check-out date is required"),
-  // FIX 1: Change 'guests' to 'guest' to match the API's expectation
-  guest: z.string().min(1, "Number of guests is required").transform((val) => parseInt(val, 10)),
+  guest: z.string().min(1, "Number of guests is required"),
   roomId: z.string().min(1, "Room is required"),
 });
 
 export default function BookingForm() {
   const router = useRouter();
-  const { user } = useAuthStore();
-  console.log(user)
+
   const form = useForm({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
       checkIn: "",
       checkOut: "",
-      // FIX 2: Change 'guests' to 'guest'
       guest: "",
       roomId: "",
     },
   });
 
-  // Fetch rooms data for the dropdown
-  const { data: rooms, isLoading: roomsLoading, isError: roomsError } = useFetch("/api/rooms", ["rooms"]);
-
-
-  const roomsData = rooms?.rooms?.filter(room => room.status === "AVAILABLE");
-  const queryClient  = useQueryClient();
-  // Mutation hook for creating a booking
-  const { execute, isPending: bookingPending } = useMutate("/api/bookings", ["bookings"], {
-    method: "POST",
-    requireAuth: true,
-    onSuccess: () => {
-      toast.success("Booking Created", {
-        description: "The booking has been successfully created.",
-      });
-      form.reset();
-      queryClient.invalidateQueries(["bookings"]);
-      router.push("/bookings"); // Redirect t
-    },
-    onError: (err) => {
-      console.error("Booking Error:", err.message);
-      if (err.message.includes("Access denied") || err.message.includes("token") || err.message.includes("unauthorized")) {
-        toast.error("Session expired", { description: "Please login again to continue." });
-        router.push("/sign-in");
-      } else {
-        toast.error(err.message || "Booking failed");
-      }
-    },
-  });
+  // Static rooms data
+  const roomsData = [
+    { id: "1", number: "101", type: "Single Room", price: 100, status: "AVAILABLE" },
+    { id: "2", number: "102", type: "Double Room", price: 150, status: "AVAILABLE" },
+    { id: "3", number: "201", type: "Family Suite", price: 250, status: "AVAILABLE" },
+  ];
 
   const onSubmit = (values) => {
-    if (!user) {
-      toast.error("Please log in to book");
-      router.push("/sign-in");
-      return;
-    }
-
-    const payload = {
-      userId: user.id,
-      ...values,
-      fullName: user.name,
-      checkIn: new Date(values.checkIn),
-      checkOut: new Date(values.checkOut),
-    };
-
-    execute(payload);
+    toast.success("Booking Request Received", {
+      description: "This is a demo. No actual booking was made.",
+    });
+    form.reset();
   };
-  
+
 
   return (
     <div className="w-full max-w-5xl rounded-lg bg-card p-6 shadow-lg">
@@ -137,14 +97,12 @@ export default function BookingForm() {
               {/* Guests */}
               <FormField
                 control={form.control}
-                // FIX 3: Change 'guests' to 'guest'
                 name="guest"
                 render={({ field }) => (
                   <FormItem className="flex-1">
                     <FormLabel>Guests</FormLabel>
                     <FormControl>
                       <Select
-                        // FIX 4: Change 'guests' to 'guest' for onValueChange and defaultValue
                         onValueChange={field.onChange}
                         defaultValue={field.value}
                       >
@@ -179,25 +137,18 @@ export default function BookingForm() {
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
-                        disabled={roomsLoading || roomsError}
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder={!roomsData ? "Loading rooms..." : "Select a room"} />
+                          <SelectValue placeholder="Select a room" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectGroup>
                             <SelectLabel>Available Rooms</SelectLabel>
-                            {roomsData?.length > 0 ? (
-                              roomsData.map((room) => (
-                                <SelectItem key={room.id} value={room.id}>
-                                  Room {room.number} - {room.type} (${room.price})
-                                </SelectItem>
-                              ))
-                            ) : (
-                              <SelectItem disabled value="no-rooms">
-                                {!roomsData ? "Loading..." : "No available rooms"}
+                            {roomsData.map((room) => (
+                              <SelectItem key={room.id} value={room.id}>
+                                {room.type} (${room.price})
                               </SelectItem>
-                            )}
+                            ))}
                           </SelectGroup>
                         </SelectContent>
                       </Select>
@@ -212,9 +163,8 @@ export default function BookingForm() {
                 <Button
                   type="submit"
                   className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white"
-                  disabled={bookingPending}
                 >
-                  {bookingPending ? "Booking..." : "Book Now"}
+                  Book Now
                 </Button>
               </div>
             </form>
@@ -233,7 +183,7 @@ export default function BookingForm() {
             <div className="flex-1">
               <Input type="date" placeholder="Check Out" />
             </div>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white" onClick={() => toast.info("Availability check is demo only.")}>
               Check Availability
             </Button>
           </div>

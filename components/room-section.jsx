@@ -1,26 +1,29 @@
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Image } from "lucide-react"
-import Link from "next/link"
 
 export default function Rooms() {
   const rooms = [
     {
       id: 1,
       title: "Single Room",
-      image: "/single.jpg", // Updated image path
+      image: "/single.jpg",
       description: "Spacious and elegant accommodations with premium amenities.",
+      details: "Our Single Room offers a perfect blend of comfort and style. Features include a king-size bed, work desk, high-speed Wi-Fi, and a modern bathroom with luxury toiletries. Ideal for solo travelers."
     },
     {
       id: 2,
-      title: "Double Room", 
-      image: "/double.jpg", // Updated image path
+      title: "Double Room",
+      image: "/double.jpg",
       description: "Modern comfort with a touch of sophistication for business travelers.",
+      details: "The Double Room is designed for sharing without compromise. Enjoy two queen-size beds, a seating area, 55-inch smart TV, and panoramic city views. Perfect for colleagues or friends."
     },
     {
       id: 3,
       title: "Family Suite",
-      image: "/family.jpg", // Updated image path
+      image: "/family.jpg",
       description: "Perfect for family getaways with separate living areas.",
+      details: "Experience luxury in our Family Suite. This spacious unit features a master bedroom, a separate living room with a sofa bed, a kitchenette, and two full bathrooms. Plenty of space for the whole family."
     },
   ]
 
@@ -47,14 +50,17 @@ export default function Rooms() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex flex-col justify-end p-6">
                 <h3 className="text-xl font-bold text-white mb-2">{room.title}</h3>
                 <p className="text-white/80 mb-4 text-sm">{room.description}</p>
+
                 <Button
+                  asChild
                   variant="outline"
                   className="bg-transparent border-white text-white hover:bg-white hover:text-black w-full"
                 >
-                 <Link href={`/rooms/${room.id}`}>
-                  View Details
-                 </Link>
+                  <Link href={`/rooms/${room.id}`}>
+                    View Details
+                  </Link>
                 </Button>
+
               </div>
             </div>
           ))}

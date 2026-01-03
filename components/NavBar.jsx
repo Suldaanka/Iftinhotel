@@ -1,58 +1,27 @@
 "use client";
 
-import { Menu, User } from "lucide-react";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { ModeToggle } from "./ModeToggle";
-import { useCartStore } from "@/store/useCartStore";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import CartSidebar from "./CartSidebar";
-import CartButton from "./CartButton";
-import { useAuthStore } from "@/store/authStote";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 export default function NavBar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [showCart, setShowCart] = useState(false);
-  const { user, isAuthenticated, logout } = useAuthStore();
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  const {
-    cart,
-    updateQuantity,
-    getCartTotal,
-    getCartCount,
-    placeOrder,
-  } = useCartStore();
 
   const routes = [
     { label: "Home", href: "/" },
     { label: "Rooms", href: "/#rooms" },
-    { label: "Bookings", href: "/booking" },
-    { label: "Menu", href: "/menu" },
-    { label: "Orders", href: "/orders" },
     { label: "Amenities", href: "/#amenities" },
     { label: "Gallery", href: "/#gallery" },
     { label: "About", href: "/#about" },
     { label: "Contact", href: "/#contact" },
   ];
-
-  const handleSignOut = () => {
-    logout();
-    router.push("/");
-  };
 
   // Handles click for desktop & mobile nav
   const handleNavClick = (e, href) => {
@@ -83,7 +52,7 @@ export default function NavBar() {
         element?.scrollIntoView({ behavior: "smooth" });
       }, 200); // wait a bit for the page to render
     }
-  }, [pathname, searchParams]);
+  }, [pathname]);
 
   const renderNavLinks = () =>
     routes.map((route) => (
@@ -133,51 +102,7 @@ export default function NavBar() {
 
           {/* Right Section */}
           <div className="flex items-center gap-3">
-            <CartButton
-              onClick={() => setShowCart(true)}
-              itemCount={getCartCount()}
-            />
             <ModeToggle />
-
-            {isAuthenticated ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                    <User className="h-5 w-5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">
-                        {user?.name || "User"}
-                      </p>
-                      <p className="text-xs leading-none text-muted-foreground">
-                        {user?.email}
-                      </p>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                    <Link href="/recent-bookings" className="w-full">
-                      Recent Bookings
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <button
-                      onClick={handleSignOut}
-                      className="w-full text-left"
-                    >
-                      Sign Out
-                    </button>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <Button asChild>
-                <Link href="/sign-in">Sign In</Link>
-              </Button>
-            )}
 
             {/* Mobile Menu Toggle */}
             <Menu
@@ -187,16 +112,6 @@ export default function NavBar() {
           </div>
         </div>
       </motion.div>
-
-      {/* Cart Sidebar */}
-      <CartSidebar
-        isOpen={showCart}
-        onClose={() => setShowCart(false)}
-        cart={cart}
-        cartTotal={getCartTotal()}
-        onUpdateQuantity={updateQuantity}
-        onPlaceOrder={placeOrder}
-      />
     </>
   );
 }
